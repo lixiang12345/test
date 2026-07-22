@@ -1,4 +1,4 @@
 CodeAgent live acceptance baseline.
-This line is used for line-level pull-request review comments.
+This line is used for line-level pull-request review comments from the PR branch.
 
 PR acceptance change: exercise the review and merge-readiness contract.
