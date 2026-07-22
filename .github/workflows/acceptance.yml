@@ -14,9 +14,11 @@ on:
           - pass
           - fail
           - wait
+          - request_changes
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   acceptance:
@@ -32,5 +34,14 @@ jobs:
       - name: Keep a disposable run active
         if: ${{ inputs.mode == 'wait' }}
         run: sleep 300
+      - name: Submit a requested-changes review
+        if: ${{ inputs.mode == 'request_changes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh api --method POST
+          repos/${{ github.repository }}/pulls/1/reviews
+          -f event=REQUEST_CHANGES
+          -f body='CodeAgent acceptance requested-changes fixture.'
       - name: Verify fixture
         run: test -f acceptance.txt
