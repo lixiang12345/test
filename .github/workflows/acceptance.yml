@@ -1,0 +1,36 @@
+name: CodeAgent Acceptance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Outcome used by the acceptance fixture
+        required: true
+        default: pass
+        type: choice
+        options:
+          - pass
+          - fail
+          - wait
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report fixture mode
+        run: echo "mode=${{ inputs.mode || 'pass' }}"
+      - name: Produce a controlled failure
+        if: ${{ inputs.mode == 'fail' }}
+        run: exit 1
+      - name: Keep a disposable run active
+        if: ${{ inputs.mode == 'wait' }}
+        run: sleep 300
+      - name: Verify fixture
+        run: test -f acceptance.txt
